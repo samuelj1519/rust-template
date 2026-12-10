@@ -1,0 +1,47 @@
+# {{project-name}}
+
+An MIT-licensed Rust workspace starting from a minimal standard-library crate in `crates/app`.
+
+## Quick start
+
+Using [`just`](https://github.com/casey/just) (recommended):
+
+```bash
+just check   # Format check + strict Clippy (fast inner loop)
+just test    # Unit, integration, and documentation tests
+just ci      # Full local verification matching CI
+just deny    # Dependency advisory, ban, license, and source audit
+```
+
+Without `just`, run the underlying Cargo commands directly:
+
+```bash
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo test --workspace --all-targets --all-features --locked
+cargo test --workspace --doc --all-features --locked
+```
+
+## Workspace layout
+
+- `crates/app/src/lib.rs`: core library logic, unit tests, and runnable doctests.
+{%- if crate_type != "lib" %}
+- `crates/app/src/main.rs`: thin CLI entrypoint delegating to the library.
+{%- endif %}
+- `docs/architecture.md`: module boundaries, core invariants, and architecture decisions.
+- `docs/rust-conventions.md`: Rust modeling and style defaults beyond Clippy.
+- `AGENTS.md`: concise workspace guide for coding agents.
+
+Every workspace member must inherit lints via `[lints] workspace = true`. Pin shared dependencies in root `[workspace.dependencies]` and keep `Cargo.lock` up to date.
+
+## Optional commit hook
+
+Enable the fast formatting pre-commit hook with:
+
+```bash
+git config --local core.hooksPath .githooks
+```
+
+## License
+
+[MIT](LICENSE).

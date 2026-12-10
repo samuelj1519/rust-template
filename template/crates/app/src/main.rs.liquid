@@ -1,0 +1,42 @@
+use std::env;
+use std::io::{self, Write};
+use std::process::ExitCode;
+
+use {{crate_name}}::normalize_whitespace;
+
+fn run<I, S>(args: I, mut out: impl Write) -> io::Result<()>
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<str>,
+{
+    let mut input = String::new();
+    for (index, arg) in args.into_iter().enumerate() {
+        if index > 0 {
+            input.push(' ');
+        }
+        input.push_str(arg.as_ref());
+    }
+    writeln!(out, "{}", normalize_whitespace(&input))
+}
+
+fn main() -> ExitCode {
+    match run(env::args().skip(1), io::stdout().lock()) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(_) => ExitCode::FAILURE,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::run;
+
+    #[test]
+    fn writes_normalized_arguments_to_output_stream() {
+        let mut buffer = Vec::new();
+        run(["  hello ", "\t world  "], &mut buffer).expect("writing to Vec<u8> cannot fail");
+        assert_eq!(
+            String::from_utf8(buffer).expect("valid UTF-8"),
+            "hello world\n"
+        );
+    }
+}

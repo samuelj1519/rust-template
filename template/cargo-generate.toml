@@ -1,0 +1,14 @@
+[template]
+cargo_generate_version = ">=0.26.0"
+include = [
+  "Cargo.toml",
+  "Cargo.lock",
+  "README.md",
+  "crates/app/Cargo.toml",
+  "crates/app/src/lib.rs",
+  "crates/app/src/main.rs",
+]
+ignore = [".env", ".aws", ".cargo/credentials", ".cargo/credentials.toml"]
+
+[conditional.'crate_type == "lib"']
+ignore = ["crates/app/src/main.rs.liquid", "crates/app/src/main.rs"]

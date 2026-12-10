@@ -1,0 +1,47 @@
+[workspace]
+resolver = "3"
+members = ["crates/app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.0"
+{%- if crate_type == "lib" %}
+publish = true
+{%- else %}
+publish = false
+{%- endif %}
+license = "MIT"
+
+# Pin shared external dependencies here and inherit them via `foo.workspace = true`.
+[workspace.dependencies]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+{%- if crate_type == "lib" %}
+missing_docs = "warn"
+{%- endif %}
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "warn"
+allow_attributes_without_reason = "warn"
+redundant_clone = "warn"
+module_name_repetitions = "allow"
+{%- if crate_type != "lib" %}
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+{%- endif %}
+
+# Uncomment release optimizations when shipping production binaries.
+# [profile.release]
+# lto = "thin"
+# codegen-units = 1
+# strip = "symbols"

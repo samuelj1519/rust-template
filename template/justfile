@@ -1,0 +1,26 @@
+set windows-shell := ["cmd.exe", "/c"]
+
+# List available recipes.
+default:
+    @just --list
+
+# Format all workspace Rust code.
+fmt:
+    cargo fmt --all
+
+# Fast inner-loop check: formatting and strict Clippy.
+check:
+    cargo fmt --all --check
+    cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+
+# Run unit, integration, and documentation tests.
+test:
+    cargo test --workspace --all-targets --all-features --locked
+    cargo test --workspace --doc --all-features --locked
+
+# Full local verification matching CI checks.
+ci: check test
+
+# Audit dependencies for advisories, bans, licenses, and sources.
+deny:
+    cargo deny --all-features --locked check

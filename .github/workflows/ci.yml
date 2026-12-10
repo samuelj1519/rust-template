@@ -1,0 +1,35 @@
+name: Template CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: template-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install toolchain from rust-toolchain.toml
+        run: rustup show active-toolchain
+      - uses: taiki-e/install-action@v2.90.3
+        with:
+          tool: just@1,cargo-generate@0.26.0,cargo-deny@0.20.2
+      - uses: Swatinem/rust-cache@v2.9.3
+      - run: cargo fetch --locked
+      - name: Run template contracts
+        run: just ci
+        env:
+          CARGO_NET_OFFLINE: 'true'
+          RUSTUP_AUTO_INSTALL: '0'
